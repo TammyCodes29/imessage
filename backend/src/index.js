@@ -9,6 +9,7 @@ import {clerkMiddleware} from "@clerk/express";
 import User from "./models/user.model.js";
 import {connectDB} from "./lib/db.js";
 import job from "./lib/cron.js";  
+import clerkWebHook from "./webhooks/clerk.webhook.js";
 
 const app = express();
 
@@ -16,6 +17,9 @@ const PORT = process.env.PORT;
 const FRONTEND_URL = process.env.FRONTEND_URL;
 
 const publicDir = path.join(process.cwd(), "public")
+
+// it is important that you parse the webhook event data, it should be in the raw format
+app.use("/api/webhooks/clerk", express.raw({type: "application/json"}), clerkWebHook);
 
 app.use(express.json());
 app.use(cors({origin: process.env.FRONTEND_URL}));
@@ -47,4 +51,4 @@ app.listen(PORT,() =>{
     }
 });
 
-//1:05;57
+//1:05;57 , 1:32:11
