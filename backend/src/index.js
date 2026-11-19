@@ -10,6 +10,7 @@ import User from "./models/user.model.js";
 import {connectDB} from "./lib/db.js";
 import job from "./lib/cron.js";  
 import clerkWebHook from "./webhooks/clerk.webhook.js";
+import authRoutes from "./routes/auth.route.js";
 
 const app = express();
 
@@ -29,6 +30,7 @@ app.get("/health", async (req,res) =>{
     res.status(200).json({okay :true}); 
 });
 
+app.use("/api/auth", authRoutes);
 
 // if the public directory exists, serve the static files
 // this is for production build
@@ -51,4 +53,4 @@ app.listen(PORT,() =>{
     }
 });
 
-//1:05;57 , 1:32:11
+//1:05;57 , 1:32:11, 1:46:58
