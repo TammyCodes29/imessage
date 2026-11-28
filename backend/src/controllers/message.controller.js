@@ -1,6 +1,7 @@
 import User from '../models/user.model.js';
 import Message from '../models/message.model.js'; 
 import { uploadChatMedia, hasImageKitConfig } from '../lib/imagekit.js';
+import { getReceiverSocketId } from '../lib/socket.js';
 
 export async function getUsersForSidebar(req, res){
     try{
@@ -94,6 +95,12 @@ export async function sendMessage(req, res) {
     });
 
     await newMessage.save();
+
+    const receiverSocketId = getReceiverSocketId(receiverId);
+    //only send the message in realtime if the user is online
+    if (receiverSocketId) {
+      io.to(receiverSocketId).emit("newMessage", newMessage);
+    }
 
 
     res.status(201).json(newMessage);
