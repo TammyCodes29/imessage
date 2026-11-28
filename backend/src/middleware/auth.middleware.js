@@ -20,7 +20,7 @@ export async function protectRoute(req, res, next){
         req.user = user;
         next();
     } catch(err){
-        console.log("Error in protectRoute middleware:", error.message);
+        console.error("Error in protectRoute middleware:", err);
         res.status(500).json({message: "Internal server error"});
     }
 
