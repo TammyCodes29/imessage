@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # iMessage
 
 A real-time messaging app built as a full-stack portfolio project. It pairs a responsive chat interface with Clerk authentication, MongoDB message storage, Socket.IO presence and delivery, and optional ImageKit media uploads.
@@ -103,3 +104,22 @@ For an integration smoke test, sign in, open a conversation, send a text message
 - `GET /api/messages/conversations` — recent conversations and latest-message previews
 - `GET /api/messages/:id` — message history for a conversation
 - `POST /api/messages/send/:id` — send a text message or multipart `media` attachment
+=======
+# Imessage
+
+A full-stack real-time chat application built with React, Node.js, Express and Socket.io. Users sign in with Clerk, message each other instantly, share images and videos, and see who's online. Messages and user data persist in MongoDB, media is handled through ImageKit, and the frontend and backend are both deployed on Render.
+
+## Features
+- Real-time messaging and online presence tracking with Socket.io
+- Secure authentication with Clerk
+- Image and video sharing with ImageKit
+- Light/dark mode, 11 themes and 13 wallpapers
+- Optional keyboard sound effects
+- Webhooks and scheduled cron jobs
+
+## Tech Stack
+React · Tailwind CSS · HeroUI · Zustand · Node.js · Express.js · MongoDB · Socket.io · Clerk · ImageKit · Render
+
+## Live Demo
+(https://imessage-ikdl.onrender.com/)
+>>>>>>> f54d73ca35a2c61ef44521cdcb2224451218127a
