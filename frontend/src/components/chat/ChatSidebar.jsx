@@ -5,17 +5,24 @@ import { APP_NAME, AppLogo } from "../AppLogo";
 import { UserButton } from "@clerk/react";
 
 import { SearchField, Tabs } from "@heroui/react";
-import { MessageSquareIcon, UsersIcon } from "lucide-react";
+import { LoaderCircleIcon, MessageSquareIcon, UsersIcon } from "lucide-react";
 import { ConversationRow } from "./ConversationRow";
 
 function mapUserForList(user, onlineUsers) {
+  const lastMessage = user.lastMessage;
+  const preview = lastMessage?.text?.trim()
+    || (lastMessage?.image ? "Photo" : lastMessage?.video ? "Video" : "");
+
   return {
     conversationId: user._id,
     id: user._id,
     name: user.fullName,
     avatarUrl: user.profilePic,
     initials: getInitials(user.fullName),
+    email: user.email,
     isOnline: onlineUsers.includes(user._id),
+    preview,
+    lastMessageAt: lastMessage?.createdAt,
     peer: {
       name: user.fullName,
       avatarUrl: user.profilePic,
@@ -27,9 +34,9 @@ function mapUserForList(user, onlineUsers) {
 
 function ChatSidebar() {
   const conversations = useChatStore((state) => state.conversations);
-
-  console.log(conversations);
   const users = useChatStore((state) => state.users);
+  const isConversationsLoading = useChatStore((state) => state.isConversationsLoading);
+  const isUsersLoading = useChatStore((state) => state.isUsersLoading);
 
   const searchQuery = useChatStore((state) => state.searchQuery);
   const setSearchQuery = useChatStore((state) => state.setSearchQuery);
@@ -48,18 +55,18 @@ function ChatSidebar() {
   const conversationUsers = conversations.map((user) => mapUserForList(user, onlineUsers));
   const allUsers = users.map((user) => mapUserForList(user, onlineUsers));
 
+  const matchesSearch = (user) =>
+    [user.name, user.email].some((value) =>
+      value?.toLowerCase().includes(normalizedSearchQuery),
+    );
   const filteredConversations = normalizedSearchQuery
-    ? conversationUsers.filter((conversation) =>
-        conversation.peer.name.toLowerCase().includes(normalizedSearchQuery),
-      )
+    ? conversationUsers.filter(matchesSearch)
     : conversationUsers;
-
-  const filteredUsers = normalizedSearchQuery
-    ? allUsers.filter((user) => user.name.toLowerCase().includes(normalizedSearchQuery))
-    : allUsers;
+  const filteredUsers = normalizedSearchQuery ? allUsers.filter(matchesSearch) : allUsers;
 
   return (
     <aside
+      aria-label="Conversations and people"
       className={`w-full shrink-0 flex-col overflow-hidden border-r border-border lg:w-72 ${
         !isLargeScreen && activeConversationId ? "hidden lg:flex" : "flex"
       }`}
@@ -67,9 +74,10 @@ function ChatSidebar() {
       <div className="shrink-0 border-b border-border px-2 pb-2 pt-2.5 sm:px-3 sm:pt-3">
         <div className="flex items-center gap-2 px-0.5 sm:gap-2.5 sm:px-1">
           <AppLogo size={32} className="size-8 shrink-0 rounded-[9px] sm:size-8.5" alt="" />
-          <p className="flex-1 truncate text-lg font-bold tracking-tight sm:text-[22px]">
-            {APP_NAME}
-          </p>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-lg font-bold tracking-tight sm:text-[22px]">{APP_NAME}</p>
+            <p className="truncate text-[11px] text-muted">Messages, made personal</p>
+          </div>
           <UserButton
             appearance={{
               elements: {
@@ -88,6 +96,7 @@ function ChatSidebar() {
       >
         <div className="shrink-0 border-b border-border px-3 pb-2 pt-2">
           <SearchField
+            aria-label="Search conversations and people"
             fullWidth
             variant="secondary"
             className="w-full"
@@ -119,15 +128,21 @@ function ChatSidebar() {
           id="chats"
           className="flex-1 overflow-x-hidden overflow-y-auto outline-none"
         >
-          {filteredConversations.length === 0 ? (
-            <p className="px-4 py-6 text-center text-sm text-muted">
-              No conversations match your search.
+          {isConversationsLoading && conversationUsers.length === 0 ? (
+            <ListLoadingState label="Loading conversations" />
+          ) : filteredConversations.length === 0 ? (
+            <p className="px-4 py-6 text-center text-sm leading-relaxed text-muted">
+              {normalizedSearchQuery
+                ? "No conversations match your search."
+                : "No conversations yet. Choose someone from People to start a chat."}
             </p>
           ) : (
             filteredConversations.map((conversation) => (
               <ConversationRow
                 key={conversation.id}
                 user={conversation}
+                preview={conversation.preview}
+                lastMessageAt={conversation.lastMessageAt}
                 selected={conversation.id === activeConversationId}
                 onSelect={() => setActiveConversationId(conversation.id)}
               />
@@ -136,8 +151,12 @@ function ChatSidebar() {
         </Tabs.Panel>
 
         <Tabs.Panel id="users" className="flex-1 overflow-x-hidden overflow-y-auto outline-none">
-          {filteredUsers.length === 0 ? (
-            <p className="px-4 py-6 text-center text-sm text-muted">No people match your search.</p>
+          {isUsersLoading && allUsers.length === 0 ? (
+            <ListLoadingState label="Loading people" />
+          ) : filteredUsers.length === 0 ? (
+            <p className="px-4 py-6 text-center text-sm text-muted">
+              {normalizedSearchQuery ? "No people match your search." : "No people to show yet."}
+            </p>
           ) : (
             filteredUsers.map((user) => (
               <ConversationRow
@@ -153,4 +172,14 @@ function ChatSidebar() {
     </aside>
   );
 }
+
+function ListLoadingState({ label }) {
+  return (
+    <div className="flex items-center justify-center gap-2 px-4 py-8 text-sm text-muted" role="status">
+      <LoaderCircleIcon className="size-4 animate-spin text-accent" aria-hidden />
+      {label}
+    </div>
+  );
+}
+
 export default ChatSidebar;

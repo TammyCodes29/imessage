@@ -25,6 +25,7 @@ export function ChatHeader() {
           variant="ghost"
           size="sm"
           isIconOnly
+          aria-label="Back to conversations"
           className="shrink-0"
           onPress={() => setActiveConversationId(null)}
         >
@@ -34,7 +35,7 @@ export function ChatHeader() {
 
       {activeConversation ? (
         <>
-          <AvatarWithOnlineIndicator isOnline={activeConversation.peer.isOnline ?? true}>
+          <AvatarWithOnlineIndicator isOnline={Boolean(activeConversation.peer.isOnline)}>
             <Avatar className="size-9 shrink-0">
               <Avatar.Image
                 alt={activeConversation.peer.name}
@@ -81,6 +82,7 @@ export function ChatHeader() {
           size="sm"
           isIconOnly
           className="shrink-0"
+          aria-label={isSoundEnabled ? "Mute message sounds" : "Enable message sounds"}
           aria-pressed={isSoundEnabled}
           onPress={() => setSoundEnabled(!isSoundEnabled)}
         >

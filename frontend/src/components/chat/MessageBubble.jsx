@@ -21,7 +21,7 @@ export function MessageBubble({ message }) {
         {hasImage ? (
           <img
             src={withTransform(message.imageUrl, IMAGE_TRANSFORM)}
-            alt=""
+            alt="Image shared in this conversation"
             className="mb-1.5 max-h-40 max-w-full rounded-lg object-cover sm:max-h-52 sm:rounded-xl"
           />
         ) : null}
@@ -29,13 +29,14 @@ export function MessageBubble({ message }) {
         {message.text ? (
           <p className="whitespace-pre-wrap wrap-break-word">{message.text}</p>
         ) : null}
-        <p
+        <time
+          dateTime={message.createdAt}
           className={`mt-1 text-[11px] tabular-nums ${
             isOwnMessage ? "text-accent-foreground/75" : "text-muted"
           }`}
         >
           {message.time}
-        </p>
+        </time>
       </div>
     </div>
   );

@@ -24,21 +24,32 @@ export async function getConversationsForSidebar(req, res) {
     const conversations = await Message.aggregate([
       // 1. Keep only the messages I sent or received.
       { $match: { $or: [{ senderId: loggedInUserId }, { receiverId: loggedInUserId }] } },
-      // 2. Collapse them into one row per chat partner, noting our latest message time.
+      // 2. Sort newest first so each conversation can retain its latest message.
+      { $sort: { createdAt: -1, _id: -1 } },
+      // 3. Collapse into one row per chat partner.
       {
         $group: {
-          // The partner is the other person on the message (not me).
           _id: { $cond: [{ $eq: ["$senderId", loggedInUserId] }, "$receiverId", "$senderId"] },
-          lastMessageAt: { $max: "$createdAt" },
+          lastMessage: { $first: "$$ROOT" },
         },
       },
-      // 3. Put the most recent conversation at the top.
-      { $sort: { lastMessageAt: -1 } },
-      // 4. Look up each partner's user profile (comes back as an array).
+      // 4. Put the most recently active conversation at the top.
+      { $sort: { "lastMessage.createdAt": -1 } },
+      // 5. Look up each partner's user profile.
       { $lookup: { from: "users", localField: "_id", foreignField: "_id", as: "user" } },
-      // 5. Pull that profile out of the array and make it the document.
-      { $replaceRoot: { newRoot: { $first: "$user" } } },
-      // 6. Hide the private clerkId field from the result.
+      { $unwind: "$user" },
+      // 6. Preserve the existing user fields and add the preview data needed by the sidebar.
+      {
+        $addFields: {
+          "user.lastMessage": {
+            text: "$lastMessage.text",
+            image: "$lastMessage.image",
+            video: "$lastMessage.video",
+            createdAt: "$lastMessage.createdAt",
+          },
+        },
+      },
+      { $replaceRoot: { newRoot: "$user" } },
       { $project: { clerkId: 0 } },
     ]);
 

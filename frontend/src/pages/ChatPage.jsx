@@ -34,14 +34,21 @@ function ChatPage() {
   }, [getMessages, activeConversationId, subscribeToMessages, unsubscribeFromMessages]);
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden p-2 sm:p-3 md:p-8" style={frameStyle}>
+    <main
+      className="flex h-dvh flex-col overflow-hidden p-2 sm:p-3 md:p-8"
+      style={frameStyle}
+    >
       <div className="mx-auto flex w-full max-w-6xl flex-1 overflow-hidden rounded-2xl border border-border bg-background text-foreground">
         <ChatSidebar />
 
         <div
+          aria-label={
+            activeConversation ? `Conversation with ${activeConversation.peer.name}` : "Conversation area"
+          }
           className={`flex-1 flex-col overflow-hidden ${
             !isLargeScreen && !activeConversationId ? "hidden lg:flex" : "flex"
           }`}
+          role="region"
         >
           <ChatHeader />
           <MessageList />
@@ -49,7 +56,7 @@ function ChatPage() {
           {activeConversation ? <ChatComposer /> : null}
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 export default ChatPage;

@@ -26,6 +26,7 @@ export function MessageVideo({ src }) {
       controls
       playsInline
       preload="metadata"
+      aria-label="Video shared in this conversation"
       className="mb-1.5 max-h-52 max-w-full rounded-lg object-contain sm:max-h-64 sm:rounded-xl"
     />
   );

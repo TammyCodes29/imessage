@@ -1,13 +1,14 @@
 import { ThemeProvider } from './context/ThemeContext';
 import { WallpaperProvider } from './context/WallpaperContext';
 import { Navigate, Route, Routes } from 'react-router';
-import ChatPage from './pages/ChatPage';
-import AuthPage from './pages/AuthPage';
 import { useAuth } from '@clerk/react';
 import PageLoader from './components/PageLoader'
 import { useAuthStore } from './store/useAuthStore';
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Toaster } from 'react-hot-toast';
+
+const ChatPage = lazy(() => import('./pages/ChatPage'));
+const AuthPage = lazy(() => import('./pages/AuthPage'));
 
 function App() {
   const {isSignedIn, isLoaded} = useAuth()
@@ -32,8 +33,30 @@ function App() {
     <ThemeProvider>
       <WallpaperProvider>
         <Routes>
-          <Route path="/" element={isSignedIn ? <ChatPage /> : <Navigate to="/auth" />} />
-          <Route path="/auth" element={!isSignedIn ? <AuthPage /> : <Navigate to="/" />} />
+          <Route
+            path="/"
+            element={
+              isSignedIn ? (
+                <Suspense fallback={<PageLoader />}>
+                  <ChatPage />
+                </Suspense>
+              ) : (
+                <Navigate to="/auth" />
+              )
+            }
+          />
+          <Route
+            path="/auth"
+            element={
+              !isSignedIn ? (
+                <Suspense fallback={<PageLoader />}>
+                  <AuthPage />
+                </Suspense>
+              ) : (
+                <Navigate to="/" />
+              )
+            }
+          />
         </Routes>
         <Toaster />
       </WallpaperProvider>

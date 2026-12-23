@@ -24,7 +24,10 @@ export function AuthActionPanel() {
   const clerk = useClerk();
 
   return (
-    <section className="relative flex flex-1 flex-col items-stretch justify-center overflow-hidden px-4 py-6 sm:px-10 sm:py-8 md:px-12 lg:px-16">
+    <section
+      aria-labelledby="auth-title"
+      className="relative flex flex-1 flex-col items-stretch justify-center overflow-hidden px-4 py-6 sm:px-10 sm:py-8 md:px-12 lg:px-16"
+    >
       <AuthCardShell>
         <div className="mb-5 flex flex-col items-center text-center sm:mb-6">
           <div className="relative mb-3 sm:mb-4">
@@ -43,6 +46,15 @@ export function AuthActionPanel() {
               Secure entry
             </span>
           </div>
+          <h1
+            id="auth-title"
+            className="mt-3 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
+          >
+            Welcome back
+          </h1>
+          <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted">
+            Sign in to pick up right where your conversations left off.
+          </p>
         </div>
 
         {
@@ -56,7 +68,7 @@ export function AuthActionPanel() {
             }}
           >
             <span className="relative z-1 flex items-center justify-center gap-2">
-              Continue
+              Continue to sign in
               <ArrowRightIcon
                 className="size-4 transition-transform group-hover:translate-x-0.5"
                 aria-hidden
@@ -71,7 +83,7 @@ export function AuthActionPanel() {
             strokeWidth={2}
             aria-hidden
           />
-          <span>Protected session · TLS encryption</span>
+          <span>Secure sign-in powered by Clerk</span>
         </div>
       </AuthCardShell>
     </section>

@@ -1,15 +1,19 @@
 import { Button, TextArea } from "@heroui/react";
-import { ImageIcon, LoaderIcon, SendHorizontalIcon } from "lucide-react";
+import { ImageIcon, LoaderCircleIcon, LoaderIcon, SendHorizontalIcon } from "lucide-react";
 import { useRef } from "react";
+import toast from "react-hot-toast";
 import useKeyboardSound from "../../hooks/useKeyboardSound";
 import { useChatStore } from "../../store/useChatStore";
 import { useSelectedConversation } from "../../hooks/useSelectedConversation";
+
+const MAX_MEDIA_SIZE = 25 * 1024 * 1024;
 
 export function ChatComposer() {
   const composerText = useChatStore((state) => state.composerText);
   const isSoundEnabled = useChatStore((state) => state.isSoundEnabled);
   const sendMediaMessage = useChatStore((state) => state.sendMediaMessage);
   const isSendingMedia = useChatStore((state) => state.isSendingMedia);
+  const isSendingMessage = useChatStore((state) => state.isSendingMessage);
   const sendTextMessage = useChatStore((state) => state.sendTextMessage);
   const setComposerText = useChatStore((state) => state.setComposerText);
   const { activeConversationId } = useSelectedConversation();
@@ -35,6 +39,16 @@ export function ChatComposer() {
     event.target.value = "";
     if (!file) return;
 
+    if (file.size > MAX_MEDIA_SIZE) {
+      toast.error("Choose a photo or video smaller than 25 MB.");
+      return;
+    }
+
+    if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) {
+      toast.error("Choose an image or video file.");
+      return;
+    }
+
     const didSendMessage = await sendMediaMessage({
       conversationId: activeConversationId,
       file,
@@ -46,7 +60,10 @@ export function ChatComposer() {
   return (
     <footer className="shrink-0 border-t border-border px-1.5 pb-2 pt-2 sm:px-2">
       {isSendingMedia ? (
-        <div className="mx-auto mb-2 flex max-w-full items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-sm text-muted">
+        <div
+          className="mx-auto mb-2 flex max-w-full items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-sm text-muted"
+          role="status"
+        >
           <LoaderIcon
             className="size-4 shrink-0 animate-spin text-accent"
             strokeWidth={2}
@@ -69,8 +86,10 @@ export function ChatComposer() {
         <Button
           variant="ghost"
           isIconOnly
-          isDisabled={isSendingMedia}
+          isDisabled={isSendingMedia || isSendingMessage}
           className="size-9 shrink-0 touch-manipulation self-end text-accent"
+          aria-label="Attach a photo or video"
+          aria-describedby="media-upload-hint"
           onPress={() => mediaInputRef.current?.click()}
         >
           <ImageIcon className="size-5 sm:size-6" strokeWidth={2} />
@@ -79,11 +98,12 @@ export function ChatComposer() {
           fullWidth
           variant="secondary"
           placeholder="iMessage"
+          aria-label="Message"
           rows={1}
           value={composerText}
           onChange={handleComposerTextChange}
           onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.shiftKey) {
+            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
               event.preventDefault();
               handleSend();
             }
@@ -91,10 +111,23 @@ export function ChatComposer() {
           className="flex-1 rounded-full"
         />
 
-        <Button variant="primary" isIconOnly isDisabled={!composerText.trim()} onPress={handleSend}>
-          <SendHorizontalIcon className="size-5" />
+        <Button
+          variant="primary"
+          isIconOnly
+          aria-label="Send message"
+          isDisabled={!composerText.trim() || isSendingMessage || isSendingMedia}
+          onPress={handleSend}
+        >
+          {isSendingMessage ? (
+            <LoaderCircleIcon className="size-5 animate-spin" aria-hidden />
+          ) : (
+            <SendHorizontalIcon className="size-5" aria-hidden />
+          )}
         </Button>
       </div>
+      <p id="media-upload-hint" className="sr-only">
+        Images and videos up to 25 megabytes
+      </p>
     </footer>
   );
 }
