@@ -67,7 +67,7 @@ function ChatSidebar() {
   return (
     <aside
       aria-label="Conversations and people"
-      className={`w-full shrink-0 flex-col overflow-hidden border-r border-border lg:w-72 ${
+      className={`w-full shrink-0 flex-col overflow-hidden border-r border-border bg-white/90 dark:border-white/10 dark:bg-[#101521]/95 lg:w-72 ${
         !isLargeScreen && activeConversationId ? "hidden lg:flex" : "flex"
       }`}
     >
@@ -76,7 +76,9 @@ function ChatSidebar() {
           <AppLogo size={32} className="size-8 shrink-0 rounded-[9px] sm:size-8.5" alt="" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-lg font-bold tracking-tight sm:text-[22px]">{APP_NAME}</p>
-            <p className="truncate text-[11px] text-muted">Messages, made personal</p>
+            <p className="truncate text-[11px] text-slate-600 dark:text-slate-300">
+              Messages, made personal
+            </p>
           </div>
           <UserButton
             appearance={{
@@ -131,7 +133,7 @@ function ChatSidebar() {
           {isConversationsLoading && conversationUsers.length === 0 ? (
             <ListLoadingState label="Loading conversations" />
           ) : filteredConversations.length === 0 ? (
-            <p className="px-4 py-6 text-center text-sm leading-relaxed text-muted">
+            <p className="px-4 py-6 text-center text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               {normalizedSearchQuery
                 ? "No conversations match your search."
                 : "No conversations yet. Choose someone from People to start a chat."}
