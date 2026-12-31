@@ -35,17 +35,21 @@ function ChatPage() {
 
   return (
     <main
-      className="flex h-dvh flex-col overflow-hidden p-2 sm:p-3 md:p-8"
+      className="relative isolate flex h-dvh flex-col overflow-hidden p-2 sm:p-3 md:p-8"
       style={frameStyle}
     >
-      <div className="mx-auto flex w-full max-w-6xl flex-1 overflow-hidden rounded-2xl border border-border bg-background text-foreground">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-black/10 dark:bg-[#080A11]/65"
+      />
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 overflow-hidden rounded-2xl border border-border bg-white/95 text-foreground shadow-2xl shadow-black/20 dark:border-white/10 dark:bg-[#0B0D13]/95 dark:shadow-black/40">
         <ChatSidebar />
 
         <div
           aria-label={
             activeConversation ? `Conversation with ${activeConversation.peer.name}` : "Conversation area"
           }
-          className={`flex-1 flex-col overflow-hidden ${
+          className={`flex-1 flex-col overflow-hidden bg-white/70 dark:bg-[#0B0D13]/70 ${
             !isLargeScreen && !activeConversationId ? "hidden lg:flex" : "flex"
           }`}
           role="region"

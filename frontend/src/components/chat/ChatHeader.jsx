@@ -19,7 +19,7 @@ export function ChatHeader() {
   const { activeConversation, isLargeScreen } = useSelectedConversation();
 
   return (
-    <header className="sticky top-0 z-10 flex shrink-0 flex-wrap items-center gap-1 border-b border-border px-1.5 py-1.5 sm:gap-2 sm:px-2 sm:py-2">
+    <header className="sticky top-0 z-10 flex shrink-0 flex-wrap items-center gap-1 border-b border-border bg-white/90 px-1.5 py-1.5 backdrop-blur-md dark:border-white/10 dark:bg-[#0B0D13]/90 sm:gap-2 sm:px-2 sm:py-2">
       {activeConversation && !isLargeScreen ? (
         <Button
           variant="ghost"
@@ -64,7 +64,9 @@ export function ChatHeader() {
         <div className="flex flex-1 items-center gap-2.5 sm:text-left">
           <AppLogo size={36} className="rounded-[9px]" />
           <div className="flex-1 text-center sm:text-left">
-            <p className="truncate text-[13px] font-medium text-muted">Select a conversation</p>
+            <p className="truncate text-[13px] font-medium text-slate-600 dark:text-slate-300">
+              Select a conversation
+            </p>
           </div>
         </div>
       )}

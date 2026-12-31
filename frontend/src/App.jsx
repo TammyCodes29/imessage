@@ -9,6 +9,7 @@ import { Toaster } from 'react-hot-toast';
 
 const ChatPage = lazy(() => import('./pages/ChatPage'));
 const AuthPage = lazy(() => import('./pages/AuthPage'));
+const LandingPage = lazy(() => import('./pages/LandingPage'));
 
 function App() {
   const {isSignedIn, isLoaded} = useAuth()
@@ -41,7 +42,9 @@ function App() {
                   <ChatPage />
                 </Suspense>
               ) : (
-                <Navigate to="/auth" />
+                <Suspense fallback={<PageLoader />}>
+                  <LandingPage />
+                </Suspense>
               )
             }
           />
